@@ -1,0 +1,142 @@
+"""375px smoke (plan.md 8-11): home -> baseball -> digit span -> auction -> quiz -> stats -> ?dev=1 panel.
+Fails on any console error, page error or sideways overflow. Set BRAIN_SHOTS=<dir> to save the 5 evidence screenshots."""
+import os
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+SHOTS = os.environ.get("BRAIN_SHOTS")
+NO_DEV = "!document.querySelector('#devPanel, #devNotes, .devnotes, #devnotesCss') && localStorage.getItem('kolong-devnotes') === null"
+
+
+def shot(page, name):
+    if SHOTS:
+        page.screenshot(path=str(Path(SHOTS) / name), full_page=True, animations="disabled")
+
+
+def no_overflow(page, where):
+    assert page.evaluate("document.documentElement.scrollWidth <= 375"), "overflow: " + where
+
+
+def play_baseball(page):
+    page.locator('[data-game="baseball"] a[data-level="easy"]').click()
+    page.get_by_role("button", name="아무거나").click()
+    page.get_by_role("button", name="이걸로 시작").click()
+    guesses = ["123", "456", "789", "147", "258", "369", "159", "357", "248", "268", "349", "567"]
+    for g in guesses:
+        if page.locator(".pl-result").count():
+            break
+        for d in g:
+            page.locator(".kp-key", has_text=d).first.click()
+        page.get_by_role("button", name="부르기").click()
+    expect(page.locator(".pl-result")).to_be_visible()
+    assert page.locator(".pl-fork").count() >= 1
+    no_overflow(page, "baseball")
+    shot(page, "baseball-375.png")
+
+
+def play_digits(page):
+    page.goto(page.url.split("#")[0] + "#home")
+    page.locator('[data-game="digits"] a[data-level="easy"]').click()
+    for _ in range(2):
+        expect(page.locator(".mem-show")).to_be_visible()
+        if SHOTS and not os.path.exists(Path(SHOTS) / "memory-375.png"):
+            shot(page, "memory-375.png")
+        expect(page.locator(".kp")).to_be_visible(timeout=10000)
+        n = page.locator(".kp-slot").count()
+        for _ in range(n):
+            page.locator(".kp-key", has_text="0").first.click()
+        page.get_by_role("button", name="확인").click()
+    expect(page.locator(".pl-result")).to_be_visible()
+    no_overflow(page, "digits")
+
+
+def play_auction(page):
+    page.goto(page.url.split("#")[0] + "#home")
+    page.locator('[data-game="auction"] a[data-level="easy"]').click()
+    for r in range(9):
+        page.locator(".au-card:enabled").first.click()
+        if r == 4:
+            shot(page, "auction-375.png")
+    expect(page.locator(".pl-result")).to_be_visible()
+    assert page.locator(".au-hist li").count() == 9
+    no_overflow(page, "auction")
+
+
+def play_quiz(page):
+    page.goto(page.url.split("#")[0] + "#home")
+    page.locator(".hm-quiz a").click()
+    cards = page.locator(".qz")
+    expect(cards).to_have_count(3)
+    for i in range(3):
+        cards.nth(i).locator(".qz-choice").first.click()
+        expect(cards.nth(i).locator(".qz-sol")).to_be_visible()
+    no_overflow(page, "quiz")
+    cards.first.scroll_into_view_if_needed()
+    shot(page, "quiz-375.png")
+    saved = page.evaluate("Object.values(JSON.parse(localStorage.getItem('kolong-brain')).quiz)[0]")
+    assert len(saved["answers"]) == 3, saved
+
+
+def check_page(base):
+    errors = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        context = browser.new_context(viewport={"width": 375, "height": 812}, service_workers="block")
+        page = context.new_page()
+        page.route("https://**/*", lambda route: route.fulfill(status=200, body=""))
+        page.on("pageerror", lambda e: errors.append(e.stack or str(e)))
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page.set_default_timeout(8000)
+        page.goto(base + "?seed=4242#home", wait_until="domcontentloaded")
+        expect(page.locator(".hm-game")).to_have_count(4)
+        expect(page.locator(".hm-quiz")).to_be_visible()
+        assert page.evaluate(NO_DEV), "dev UI without ?dev=1"
+        no_overflow(page, "home")
+        play_baseball(page)
+        play_digits(page)
+        play_auction(page)
+        play_quiz(page)
+        page.goto(base + "?seed=4242#stats")
+        expect(page.locator(".st-table").first).to_be_visible()
+        assert page.locator(".st-table").count() >= 4
+        no_overflow(page, "stats")
+        recs = page.evaluate("JSON.parse(localStorage.getItem('kolong-brain')).records.length")
+        assert recs == 3, recs
+        assert page.evaluate(NO_DEV), "dev UI without ?dev=1"
+        # dev panel on the auction screen, mid-game
+        page.goto(base + "?dev=1&seed=4242#play/auction/easy", wait_until="domcontentloaded")
+        expect(page.locator("#devPanel")).to_be_visible()
+        page.locator(".au-card:enabled").first.click()
+        page.locator(".au-card:enabled").first.click()
+        info = page.locator("#devPanel").evaluate("n => ({ title: n.querySelector('summary').textContent, cells: n.querySelectorAll('td').length, empty: [...n.querySelectorAll('td')].filter(c => !c.textContent.trim()).length })")
+        assert info["cells"] > 15 and info["empty"] == 0, ascii(info)
+        expect(page.locator("#devNotes .devnotes")).to_be_visible()
+        if os.path.exists(Path(__file__).resolve().parents[1] / "dev-private" / "strategy.json"):
+            expect(page.locator(".dv-st")).to_be_visible()
+        no_overflow(page, "dev")
+        if SHOTS:
+            page.locator("#devPanel").scroll_into_view_if_needed()
+            page.screenshot(path=str(Path(SHOTS) / "dev-375.png"), full_page=True, animations="disabled")
+        assert not errors, ascii(errors)
+        browser.close()
+    print("375px: home, baseball, digits, auction, quiz 3, stats, dev panel; no errors, no overflow")
+
+
+if __name__ == "__main__":
+    handler = partial(QuietHandler, directory=Path(__file__).resolve().parents[1])
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            check_page(f"http://127.0.0.1:{server.server_port}/")
+        finally:
+            server.shutdown()
