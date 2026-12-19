@@ -1,5 +1,5 @@
 // Network first for our own files, the cached copy when offline. Developer-only files are never cached.
-const CACHE = 'kolong-brain-v4';
+const CACHE = 'kolong-brain-v5';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/base.css', 'css/app.css', 'css/devnotes.css',
   'js/app.js', 'js/play.js', 'js/core.js', 'js/texts.js', 'js/ui.js', 'js/bones.js', 'js/dev-view.js', 'js/devnotes.js', 'js/devnotes-core.js',
   ...['registry', 'baseball', 'baseball-view', 'auction', 'auction-view', 'digits', 'digits-view', 'grid', 'grid-view', 'span', 'keypad'].map(n => `js/games/${n}.js`),
