@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>코롱 보드게임방</title>
+<meta name="description" content="혼자서도 되는 보드게임 스무 가지. 오목은 친구들이 상대해 주고, 스도쿠랑 창고지기는 조용히 혼자 풀어요">
+<link rel="canonical" href="https://dungsk.github.io/kolong-brain/board.html">
+<meta property="og:title" content="코롱 보드게임방"><meta property="og:description" content="혼자 가도 되는 보드게임방. 스무 가지 있고 자리값은 없음"><meta property="og:type" content="website"><meta property="og:url" content="https://dungsk.github.io/kolong-brain/board.html"><meta property="og:image" content="https://dungsk.github.io/kolong-brain/board-og.jpg">
+<meta name="theme-color" content="#12493b">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/board.css">
+<script defer src="../kolong-arcade/stat.js?v=7"></script>
+<script type="module" src="js/board.js"></script>
+</head>
+<body>
+<main id="hall" tabindex="-1">
+  <nav><a href="../kolong/">‹ 평원</a><a href="./">숫자 야구, 기억력</a></nav>
+  <h1>코롱 보드게임방</h1><p id="lead"></p>
+  <section id="today"><h2>오늘의 세 판</h2><p id="todaySay"></p><ol></ol><button id="send" type="button" hidden>친구한테 자랑하기</button></section>
+  <section class="shelf" id="logic"><h2>조용히 혼자 풀기</h2><div></div></section>
+  <section class="shelf" id="move"><h2>밀고 끌고 옮기기</h2><div></div></section>
+  <section class="shelf" id="duel"><h2>친구랑 한 판</h2><div></div></section>
+</main>
+<main id="table" tabindex="-1" hidden>
+  <div class="bar"><button id="leave" type="button">‹ 게임방</button><b id="name"></b><button id="help" type="button" aria-expanded="false">방법</button></div>
+  <ul id="how" hidden></ul>
+  <div id="levels" role="group" aria-label="단계"></div>
+  <div id="rival" hidden><img id="face" alt=""><p id="talk" role="status"></p></div>
+  <div class="mid">
+    <div id="stage"><div id="board"></div></div>
+    <div class="tools">
+      <p id="note" role="status"></p>
+      <ul id="list" hidden></ul>
+      <div id="pad" hidden></div>
+      <div id="modes" hidden role="group" aria-label="누르면 할 일"></div>
+      <div class="acts"><button id="undo" type="button">되돌리기</button><button id="hint" type="button">힌트</button><button id="fresh" type="button">새 판</button></div>
+      <div id="over" hidden><img id="cheer" alt=""><b id="word" role="status"></b><p id="mean"></p><button id="more" class="go" type="button"></button></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
