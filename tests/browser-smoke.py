@@ -132,6 +132,26 @@ def play_quiz(page):
     assert len(saved["answers"]) == 3, saved
 
 
+def play_cards(page, base):
+    """The card room: a whole match of Indian poker by buttons, with the coach's advice on the first choice."""
+    page.goto(base + "cards.html")
+    expect(page.locator(".pick")).to_have_count(6)
+    no_overflow(page, "cards")
+    page.locator(".pick").first.click()
+    page.locator("#hint").click()
+    expect(page.locator("#acts .top")).to_have_count(1)
+    page.clock.install()
+    for _ in range(90):
+        if page.locator("#over").is_visible():
+            break
+        if page.locator("#acts button:enabled").count():
+            page.locator("#acts button:enabled").last.click()
+        else:
+            page.clock.run_for(800)
+    expect(page.locator("#mean")).to_contain_text("훈수 점수")
+    no_overflow(page, "indian poker")
+
+
 def check_page(base):
     errors = []
     with sync_playwright() as pw:
@@ -174,9 +194,10 @@ def check_page(base):
         if SHOTS:
             page.locator("#devPanel").scroll_into_view_if_needed()
             page.screenshot(path=str(Path(SHOTS) / "dev-375.png"), full_page=True, animations="disabled")
+        play_cards(page, base)
         assert not errors, ascii(errors)
         browser.close()
-    print("375px: office, case, scene, alibi, bent, baseball, digits, auction, quiz 3, stats, dev panel; no errors, no overflow")
+    print("375px: office, case, scene, alibi, bent, baseball, digits, auction, quiz 3, stats, dev panel, cards; no errors, no overflow")
 
 
 if __name__ == "__main__":

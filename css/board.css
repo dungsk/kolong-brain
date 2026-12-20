@@ -7,7 +7,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}main{outline:no
 
 /* the hall */
 #hall{max-width:1120px;margin:auto;padding:calc(6px + env(safe-area-inset-top,0px)) 16px calc(50px + env(safe-area-inset-bottom,0px))}
-nav{display:flex;justify-content:space-between}nav a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;text-decoration:none}
+nav{display:flex;justify-content:space-between}nav span{display:flex;gap:16px}nav a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;text-decoration:none}
 h1{font-size:clamp(39px,12.4vw,92px);font-weight:900;letter-spacing:-.065em;line-height:1.02;color:var(--gold);margin:8px 0 8px}#lead{font-weight:600;font-size:18px;margin-bottom:22px;text-wrap:balance}
 h2{font-size:25px;font-weight:900;letter-spacing:-.045em;line-height:1.2}
 #today{background:var(--lid);color:var(--ink);border-radius:18px;padding:18px 16px 16px}#today p{font-weight:600;margin:2px 0 12px}#today ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}

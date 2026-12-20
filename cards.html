@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>코롱 카드방</title>
+<meta name="description" content="인디언 포커, 홀덤, 블랙잭, 원카드를 혼자 연습하는 곳. 한 수 둘 때마다 코롱이가 더 좋은 수를 알려 줘요">
+<link rel="canonical" href="https://dungsk.github.io/kolong-brain/cards.html">
+<meta property="og:title" content="코롱 카드방"><meta property="og:description" content="한 수 둘 때마다 훈수가 들어오는 카드 연습장. 거는 건 뼈다귀뿐"><meta property="og:type" content="website"><meta property="og:url" content="https://dungsk.github.io/kolong-brain/cards.html"><meta property="og:image" content="https://dungsk.github.io/kolong-brain/cards-og.jpg">
+<meta name="theme-color" content="#c3203a">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/cards.css">
+<script defer src="../kolong-arcade/stat.js?v=7"></script>
+<script type="module" src="js/cards.js"></script>
+</head>
+<body>
+<main id="hall" tabindex="-1">
+  <nav><a href="../kolong/">‹ 평원</a><span><a href="board.html">보드게임방</a><a href="./">탐정 사무소</a></span></nav>
+  <h1>코롱 카드방</h1><p id="lead"></p>
+  <section><h2>한 판 붙기</h2><div class="fan" id="games"></div></section>
+  <section><h2>손 풀기</h2><div class="fan" id="drills"></div></section>
+  <section id="habit"><h2>내 버릇</h2><ul></ul></section>
+</main>
+<main id="table" tabindex="-1" hidden>
+  <div class="bar"><button id="leave" type="button">‹ 카드방</button><b id="name"></b><button id="help" type="button" aria-expanded="false">방법</button></div>
+  <ul id="how" hidden></ul>
+  <div id="who" role="group" aria-label="상대 고르기" hidden></div>
+  <div id="score"></div>
+  <div id="rival" hidden><img id="face" alt=""><p id="talk" role="status"></p></div>
+  <div id="felt"></div>
+  <div id="coach" role="status" hidden><img id="dog" alt=""><p></p></div>
+  <div id="acts"></div>
+  <button id="hint" type="button" hidden>훈수 먼저 듣기</button>
+  <div id="over" hidden><img id="cheer" alt=""><b id="word"></b><p id="mean"></p><ul id="rue"></ul><button id="more" class="go" type="button">한 번 더</button><button id="send" type="button">친구한테 자랑하기</button></div>
+</main>
+</body>
+</html>
