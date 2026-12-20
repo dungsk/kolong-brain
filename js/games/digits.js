@@ -11,8 +11,9 @@ export function whereWrong(answer, mine) {
 }
 
 export default makeSpan({
-  id: 'digits', name: '숫자 기억', blurb: '잠깐 보인 숫자를 그대로 다시 입력',
-  start: { easy: 4, normal: 5, hard: 6 }, goal: { easy: 6, normal: 8, hard: 10 },
+  id: 'digits', name: '숫자 기억', blurb: '잠깐 보인 숫자 다시 대기',
+  want: (a, level) => (level === 'hard' ? [...a].reverse().join('') : a), // backwards keeps the digits working, not just stored
+  start: { easy: 4, normal: 5, hard: 4 }, goal: { easy: 6, normal: 8, hard: 7 },
   maxSize: () => 16, // a cap well past every goal (stated in the rules text and plan.md 2-2)
   showMs: (level, n) => n * (level === 'hard' ? 600 : 800),
   make(rng, n) { // no digit right after itself, so a run never hides the length

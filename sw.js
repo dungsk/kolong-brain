@@ -1,9 +1,10 @@
 // Network first for our own files, the cached copy when offline. Developer-only files are never cached.
-const CACHE = 'kolong-brain-v6';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/base.css', 'css/app.css', 'css/devnotes.css',
-  'js/app.js', 'js/play.js', 'js/core.js', 'js/texts.js', 'js/ui.js', 'js/bones.js', 'js/dev-view.js', 'js/devnotes.js', 'js/devnotes-core.js',
+const CACHE = 'kolong-brain-v7';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/office.css', 'css/devnotes.css',
+  'js/app.js', 'js/table.js', 'js/room.js', 'js/covers.js', 'js/play.js', 'js/core.js', 'js/texts.js', 'js/ui.js', 'js/bones.js', 'js/dev-view.js', 'js/devnotes.js', 'js/devnotes-core.js', 'js/quiz/data.js', 'js/quiz/quiz.js',
   ...['registry', 'baseball', 'baseball-view', 'auction', 'auction-view', 'digits', 'digits-view', 'grid', 'grid-view', 'span', 'keypad'].map(n => `js/games/${n}.js`),
   ...['front', 'main', 'main-hearts', 'love', 'curious', 'tired', 'lying', 'default', 'surprised'].map(n => `sprites/${n}.webp`),
+  ...['kit', 'memory', 'reason', 'argue', 'words', 'case'].map(n => `js/mind/${n}.js`), ...['umbrella', 'coffee', 'cake', 'balloon', 'letter', 'fish', 'book', 'flower', 'gift', 'bulb'].map(n => `items/${n}.svg`),
   'board.html', 'css/board.css', 'js/board.js', ...['duel', 'logic', 'move', 'levels'].map(n => `js/board/${n}.js`),
   'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const PRIVATE = /\/dev-private\//;

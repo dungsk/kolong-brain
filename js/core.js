@@ -34,13 +34,15 @@ export const dayIndex = dateKey => Math.floor(Date.parse(dateKey + 'T00:00:00Z')
 // ---- practice log ----
 // save = { v, records: [rec], unlocked: { gameId: [level] }, quiz: { date: { set, answers: { id: { choice, ok, ms } } } } }
 // rec  = { gameId, level, seed, opts, moves, result: 'win'|'draw'|'loss', stats, timer, date, at }
-export const emptySave = () => ({ v: 1, records: [], unlocked: {}, quiz: {} });
+export const emptySave = () => ({ v: 1, records: [], unlocked: {}, quiz: {}, mind: {}, cases: {} });
 
 export function parseSave(text) {
   try {
     const s = JSON.parse(text);
     if (!s || typeof s !== 'object' || !Array.isArray(s.records)) return emptySave();
-    return { ...emptySave(), ...s };
+    const out = { ...emptySave(), ...s };
+    // games played before the drawers existed still count
+    return s.mind ? out : s.records.reduce((a, r) => logMind(a, r.gameId, LEVELS.indexOf(r.level), r.result === 'win'), out);
   } catch (e) { return emptySave(); }
 }
 
@@ -124,8 +126,21 @@ export function quizStats(save, items) {
   return Object.values(acc).map(r => ({ type: r.type, n: r.n, rate: pct(r.ok, r.n), secs: mean(r.ms.map(m => m / 1000)) }));
 }
 
-// home list: one row per registered game with its open levels
-export const homeList = (save, games) => games.map(g => ({ id: g.id, name: g.name, blurb: g.blurb, levels: openLevels(save, g.id) }));
+// ---- the three drawers ----
+// save.mind = { gameId: { w: [wins at each level], n, last: [1, 0, ...] } }, save.cases = { date: { parts: { 기억: [2, 2], ... }, secs, win } }
+export function logMind(save, id, lv, win) {
+  const g = save.mind[id] || { w: [], n: 0, last: [] }, w = [...g.w];
+  if (win) w[lv] = (w[lv] || 0) + 1;
+  return { ...save, mind: { ...save.mind, [id]: { w: Array.from(w, x => x || 0), n: g.n + 1, last: [...g.last, win ? 1 : 0].slice(-10) } } };
+}
+/** The first try of the day is the one that counts. */
+export const logCase = (save, date, rec) => (save.cases[date] ? save : { ...save, cases: Object.fromEntries([...Object.entries(save.cases), [date, rec]].slice(-90)) });
+export function streak(save, date) { let n = 0; for (let t = Date.parse(date + 'T00:00:00Z') - (save.cases[date] ? 0 : 864e5); save.cases[new Date(t).toISOString().slice(0, 10)]; t -= 864e5) n++; return n; }
+/** A win is worth its level (1, 2, 3), five times at most for each level, so one easy game cannot carry a drawer. */
+export const points = (save, ids, part) => ids.reduce((sum, id) => sum + (save.mind[id]?.w || []).reduce((a, n, lv) => a + Math.min(n, 5) * Math.min(lv + 1, 3), 0), 0)
+  + Object.values(save.cases).filter(c => c.parts?.[part] && c.parts[part][0] === c.parts[part][1]).length;
+const STEPS = [0, 2, 5, 9, 14, 20, 28, 38, 50, 65, 85, 110], RANKS = ['9급', '8급', '7급', '6급', '5급', '4급', '3급', '2급', '1급', '초단', '2단', '3단'];
+export function rank(pts) { let i = 0; while (STEPS[i + 1] <= pts) i++; return { i, name: RANKS[i], next: RANKS[i + 1] || null, left: STEPS[i + 1] ? STEPS[i + 1] - pts : 0, part: STEPS[i + 1] ? (pts - STEPS[i]) / (STEPS[i + 1] - STEPS[i]) : 1 }; }
 
 // replay a record: same seed + moves -> same final state
 export function replay(game, rec) {

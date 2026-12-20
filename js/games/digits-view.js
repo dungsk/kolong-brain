@@ -4,7 +4,7 @@ import { keypad } from './keypad.js';
 
 export function render(host, view, { onMove }) {
   const head = el('div', { className: 'mem-head' }, el('span', { className: 'pl-chip' }, `${view.size}자리`),
-    el('span', { className: 'pl-chip' }, `최고 ${view.best} / 목표 ${view.goal}`), view.fails ? el('span', { className: 'pl-chip hot' }, '한 번 더 기회') : null);
+    view.level === 'hard' ? el('span', { className: 'pl-chip hot' }, '거꾸로') : null, el('span', { className: 'pl-chip' }, `최고 ${view.best} / 목표 ${view.goal}`), view.fails ? el('span', { className: 'pl-chip hot' }, '한 번 더 기회') : null);
   let body;
   if (view.over) body = el('p', { className: 'muted' }, '끝! 아래에서 결과를 봐.');
   else if (view.phase === 'show') body = el('div', { className: 'mem-show', 'aria-live': 'polite' }, ...[...view.show].map(d => el('span', {}, d)));

@@ -1,11 +1,11 @@
 {
-  "name": "코롱이 두뇌 대결",
-  "short_name": "두뇌 대결",
+  "name": "코롱 탐정 사무소",
+  "short_name": "탐정 사무소",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#eaf4fb",
-  "theme_color": "#eaf4fb",
+  "background_color": "#ffc83d",
+  "theme_color": "#ffc83d",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

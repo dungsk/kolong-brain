@@ -76,3 +76,12 @@ test('parseSave survives junk', () => {
   assert.deepEqual(C.parseSave('nope'), C.emptySave());
   assert.deepEqual(C.parseSave('{"records":5}'), C.emptySave());
 });
+
+test('drawers: old wins still count, one easy game cannot carry a drawer, the first case of the day counts', () => {
+  const old = C.parseSave(JSON.stringify({ v: 1, records: [rec('digits', 'easy', 'win'), rec('digits', 'normal', 'loss')], unlocked: {}, quiz: {} }));
+  assert.deepEqual(old.mind.digits, { w: [1], n: 2, last: [1, 0] });
+  let s = C.emptySave(); for (let i = 0; i < 30; i++) s = C.logMind(s, 'liar', 0, true); assert.equal(C.points(s, ['liar'], '추리'), 5); s = C.logMind(s, 'liar', 2, true); assert.equal(C.points(s, ['liar'], '추리'), 8); assert.equal(s.mind.liar.last.length, 10);
+  assert.equal(C.rank(0).name, '9급'); assert.deepEqual([C.rank(8).name, C.rank(8).next, C.rank(8).left], ['7급', '6급', 1]); assert.equal(C.rank(999).next, null);
+  s = C.logCase(s, '2026-12-20', { parts: { 추리: [2, 2], 기억: [1, 2] }, win: true }); s = C.logCase(s, '2026-12-21', { parts: {}, win: false }); assert.equal(C.logCase(s, '2026-12-21', { win: true }), s); assert.equal(C.points(s, ['liar'], '추리'), 9); assert.equal(C.points(s, [], '기억'), 0);
+  assert.equal(C.streak(s, '2026-12-21'), 2); assert.equal(C.streak(s, '2026-12-22'), 2); assert.equal(C.streak(s, '2026-12-23'), 0);
+});

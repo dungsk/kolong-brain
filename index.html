@@ -3,32 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>코롱이 두뇌 대결</title>
-<meta name="description" content="코롱이와 겨루는 숫자 야구, 뼈다귀 경매, 기억력 훈련, 오늘의 퀴즈">
-<meta property="og:title" content="코롱이 두뇌 대결"><meta property="og:description" content="코롱이와 겨루는 숫자 야구, 뼈다귀 경매, 기억력 훈련, 오늘의 퀴즈"><meta property="og:type" content="website"><meta property="og:url" content="https://dungsk.github.io/kolong-brain/"><meta property="og:image" content="https://dungsk.github.io/kolong-brain/og.jpg"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#eaf4fb">
+<title>코롱 탐정 사무소</title>
+<meta name="description" content="마지막 붕어빵이 사라졌다. 범인은 넷 중 하나. 기억하고, 추리하고, 말로 이기는 게임 열여섯 가지">
+<meta property="og:title" content="코롱 탐정 사무소"><meta property="og:description" content="마지막 붕어빵이 사라졌다. 범인은 넷 중 하나. 기억하고, 추리하고, 말로 이기는 게임 열여섯 가지"><meta property="og:type" content="website"><meta property="og:url" content="https://dungsk.github.io/kolong-brain/"><meta property="og:image" content="https://dungsk.github.io/kolong-brain/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffc83d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="두뇌 대결">
+<meta name="apple-mobile-web-app-title" content="탐정 사무소">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/office.css">
+<script defer src="../kolong-arcade/stat.js?v=7"></script>
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
-<div id="app">
-  <header>
-    <a class="home" href="../kolong/" aria-label="코롱이 평원(홈)으로">‹ 평원</a>
-    <h1><img src="sprites/curious.webp" alt="">두뇌 대결</h1>
-    <a class="chip" id="statsChip" href="#stats">기록</a>
-  </header>
-  <a class="chip" href="board.html" style="display:flex;align-items:center;justify-content:center;min-height:44px;margin:10px 0;text-decoration:none">새로 연 보드게임방, 스무 가지</a>
-  <main id="main" aria-live="polite"></main>
-  <div id="devHost"></div>
-</div>
-<div id="toast" hidden></div>
+<main id="office" tabindex="-1">
+  <nav><a href="../kolong/">‹ 평원</a><span><a href="board.html">보드게임방</a><a href="#stats" id="statsChip">수사 일지</a></span></nav>
+  <div class="hero">
+    <div><h1>코롱 탐정 사무소</h1><p id="lead"></p></div>
+    <section id="today"></section>
+  </div>
+  <section id="again" hidden></section>
+  <div id="drawers"></div>
+</main>
+<main id="table" tabindex="-1" hidden>
+  <div class="bar"><a href="#home">‹ 사무소</a><b id="name"></b><button id="help" type="button" aria-expanded="false">방법</button></div>
+  <ul id="how" hidden></ul>
+  <div id="levels" role="group" aria-label="단계"></div>
+  <label id="timer" hidden><input type="checkbox"> 시간 재기</label>
+  <div id="desk"></div>
+</main>
+<div id="devHost"></div>
+<div id="toast" role="status" hidden></div>
 </body>
 </html>

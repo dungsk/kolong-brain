@@ -6,7 +6,7 @@ import * as C from './core.js';
 import * as T from './texts.js';
 
 const TIMER_SECS = { baseball: 30, auction: 15 };
-const SPRITE = { win: 'lying', loss: 'main-hearts', draw: 'curious' };
+const SPRITE = { win: 'love', loss: 'tired', draw: 'curious' };
 
 // opts: { game, level, timer, seed, record(rec), onState(state) }
 export async function startPlay(host, opts) {
@@ -15,16 +15,11 @@ export async function startPlay(host, opts) {
   const seed = opts.seed;
   const timed = !!opts.timer && TIMER_SECS[game.id] != null;
   const goal = game.players.length === 1 ? game.view(game.init(seed, { level })).goal : null;
-  const rules = T.RULES[game.id];
-  const hello = el('div', { className: 'hello', 'aria-hidden': 'true' }, el('img', { src: 'sprites/curious.webp', alt: '' }),
-    el('p', { className: 'say' }, T.pick(T.TEASE[game.id], seed)));
-  const info = el('details', { className: 'card pl-rules' }, el('summary', {}, rules.title),
-    ...rules.lines.map(l => el('p', {}, l)), goal ? el('p', { className: 'pl-goal' }, T.goalText(game.id, level, goal)) : null,
-    timed ? el('p', { className: 'pl-goal' }, `타이머 켜짐: ${T.TIMER_NOTE[game.id]}. ${T.TIMEOUT[game.id]}`) : null);
+  const tease = el('p', { className: 'small' }, goal ? T.goalText(game.id, level, goal) : T.pick(T.TEASE[game.id], seed));
   const clock = el('div', { className: 'pl-clock', hidden: true, role: 'timer' });
   const body = el('div', { className: 'pl-body' });
   const after = el('div', { className: 'pl-after' });
-  host.replaceChildren(hello, el('div', { className: 'pl-title' }, el('h2', {}, game.name), el('span', { className: 'pl-chip' }, C.LEVEL_NAME[level])), info, clock, body, after);
+  host.replaceChildren(tease, clock, body, after);
 
   let state = null, moves = [], token = 0, timers = [];
   const aiRng = C.mulberry32((seed ^ 0x9e3779b9) >>> 0);
@@ -84,7 +79,7 @@ export async function startPlay(host, opts) {
       ...(forks.length ? forks.map(m => el('p', { className: 'pl-fork' }, forkText(m))) : [el('p', { className: 'pl-fork' }, noFork)]),
       el('div', { className: 'row' },
         el('a', { className: 'btn', href: `#play/${game.id}/${level}` , onclick: e => { e.preventDefault(); opts.again(); } }, '한 판 더'),
-        el('a', { className: 'btn plain', href: '#home' }, '다른 놀이'))));
+        el('a', { className: 'btn plain', href: '#home' }, '다른 파일'))));
     if (paid) toast(T.REWARD_SAY.win);
   }
 

@@ -97,13 +97,20 @@ test('memory games: show -> recall, right grows, two misses end, recall view hid
   assert.ok(D.isOver(w));
   assert.equal(D.winner(w), 'ai');
   assert.deepEqual(whereWrong('123456', '123956'), { bad: [3], first: 'middle', parts: ['middle'] });
-  assert.equal(D.view(D.init(1, { level: 'hard' })).showMs, 6 * 600);
-  let g = G.init(2, { level: 'hard' });
-  assert.equal(g.answer.length, 5);
-  assert.equal(G.view(g).side, 5);
+  assert.equal(D.view(D.init(1, { level: 'hard' })).showMs, 4 * 600);
+  let h = D.apply(D.init(1, { level: 'hard' }), { me: 'seen' });
+  assert.equal(D.apply(h, { me: h.answer }).best, 0, 'hard is said backwards');
+  assert.equal(D.apply(h, { me: [...h.answer].reverse().join('') }).best, 4);
+  let g = G.init(2, { level: 'normal' });
+  assert.equal(g.answer.length, 4);
+  assert.equal(G.view(g).side, 4);
   g = G.apply(g, { me: 'seen' });
   const gr = G.apply(g, { me: [...g.answer].reverse() });
-  assert.equal(gr.best, 5, 'order of taps does not matter');
+  assert.equal(gr.best, 4, 'order of taps does not matter');
+  g = G.apply(G.init(2, { level: 'hard' }), { me: 'seen' });
+  assert.equal(G.view(g).side, 5);
+  assert.equal(G.apply(g, { me: [...g.answer].reverse() }).best, 0, 'on hard the order counts');
+  assert.equal(G.apply(g, { me: g.answer }).best, 3);
   assert.deepEqual(compareCells([1, 2, 3], [2, 3, 7]), { missed: [1], wrong: [7] });
 });
 

@@ -37,7 +37,7 @@ test('memory games replay mixed right/wrong runs from frozen states; baseball re
     const moves = [];
     for (const ok of plan) {
       if (g.isOver(s)) break;
-      for (const m of [{ me: 'seen' }, { me: ok ? s.answer : g.legalMoves({ ...s, phase: 'recall' }, 'me').find(x => !g.apply({ ...s, phase: 'recall' }, { me: x }).rounds.at(-1).ok) }]) {
+      for (const m of [{ me: 'seen' }, { me: ok ? g.right(s) : g.legalMoves({ ...s, phase: 'recall' }, 'me').find(x => !g.apply({ ...s, phase: 'recall' }, { me: x }).rounds.at(-1).ok) }]) {
         moves.push(m);
         s = g.apply(freeze(s), m);
       }

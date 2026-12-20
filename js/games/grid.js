@@ -1,4 +1,4 @@
-// Lit cells (plan.md 2-2). Answer = sorted cell indexes; order of taps does not matter. 4x4 (hard 5x5), shown 1.5 s.
+// Lit windows (plan.md 2-2). Answer = cell indexes, sorted on easy and normal; on hard (5x5) they light one by one and the order counts.
 import { shuffle } from '../core.js';
 import { makeSpan } from './span.js';
 
@@ -11,12 +11,12 @@ export function compareCells(answer, mine) {
 }
 
 export default makeSpan({
-  id: 'grid', name: '불 켜진 칸', blurb: '켜졌다 꺼진 칸을 기억해서 다시 누르기',
-  start: { easy: 3, normal: 4, hard: 5 }, goal: { easy: 5, normal: 7, hard: 9 },
+  id: 'grid', name: '불 켜진 창문', blurb: '누구 집에 불이 켜졌더라',
+  start: { easy: 3, normal: 4, hard: 3 }, goal: { easy: 5, normal: 7, hard: 6 },
   maxSize: level => sideOf(level) ** 2, // the full board is the last round; clearing it ends the game
-  showMs: () => 1500,
-  make: (rng, k, level) => norm(shuffle([...Array(sideOf(level) ** 2).keys()], rng).slice(0, k)),
-  same: (a, b) => Array.isArray(b) && norm(b).join() === a.join(),
+  showMs: (level, n) => (level === 'hard' ? n * 700 + 500 : 1500),
+  make: (rng, k, level) => { const l = shuffle([...Array(sideOf(level) ** 2).keys()], rng).slice(0, k); return level === 'hard' ? l : norm(l); },
+  same: (a, b, level) => Array.isArray(b) && (level === 'hard' ? b : norm(b)).join() === a.join(),
   sample: s => [0, 1, 2].map(o => [...Array(s.size).keys()].map(i => (i + o) % (sideOf(s.level) ** 2))),
   diagnose: (r, level) => ({ ...compareCells(r.answer, r.mine), side: sideOf(level) }),
   extraView: s => ({ side: sideOf(s.level) }),

@@ -4,8 +4,9 @@
 import { mulberry32 } from '../core.js';
 
 export function makeSpan(cfg) {
-  // cfg: { id, name, blurb, start: {level: n}, goal: {level: n}, maxSize(level), make(rng, size, level), same(a, b), sample(state), showMs(level, size) }
+  // cfg: { id, name, blurb, start: {level: n}, goal: {level: n}, maxSize(level), make(rng, size, level), same(a, b), sample(state), showMs(level, size), want(answer, level)? }  want: the answer to give, when it is not what was shown
   const target = (s, round, size) => cfg.make(mulberry32((s.seed + Math.imul(round + 1, 1000003)) >>> 0), size, s.level);
+  const want = s => (cfg.want ? cfg.want(s.answer, s.level) : s.answer);
   const winnerOf = s => (!s.over ? null : s.best >= cfg.goal[s.level] ? 'me' : 'ai');
   return {
     id: cfg.id, name: cfg.name, blurb: cfg.blurb, players: ['me'], levels: ['easy', 'normal', 'hard'],
@@ -21,8 +22,8 @@ export function makeSpan(cfg) {
       if (s.over) return s;
       const m = moves.me;
       if (s.phase === 'show') return m === 'seen' ? { ...s, phase: 'recall' } : s;
-      const ok = cfg.same(s.answer, m);
-      const rounds = [...s.rounds, { size: s.size, answer: s.answer, mine: m, ok }];
+      const ok = cfg.same(want(s), m, s.level);
+      const rounds = [...s.rounds, { size: s.size, answer: want(s), mine: m, ok }];
       const best = ok ? Math.max(s.best, s.size) : s.best;
       const fails = ok ? 0 : s.fails + 1;
       const size = ok ? s.size + 1 : s.size;
@@ -35,6 +36,7 @@ export function makeSpan(cfg) {
       show: s.phase === 'show' && !s.over ? s.answer : null, showMs: cfg.showMs(s.level, s.size),
       rounds: s.rounds, over: s.over, winner: winnerOf(s), ...(cfg.extraView ? cfg.extraView(s) : {}),
     }),
+    right: want, // what a perfect player answers
     isOver: s => s.over,
     winner: winnerOf,
     review(s) {

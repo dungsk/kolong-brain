@@ -16,10 +16,9 @@ test('every registered game has the whole interface and a screen file', () => {
   }
 });
 
-test('a new game added to the list shows up on the home list and in the stats', () => {
+test('a new game added to the list shows up in the stats', () => {
   const fake = { id: 'fake', name: '가짜', blurb: '시험용', players: ['me', 'ai'], levels: ['easy', 'normal', 'hard'] };
   const list = [...GAMES, fake];
   let s = C.addRecord(C.emptySave(), { gameId: 'fake', level: 'easy', result: 'win', stats: { turns: 1 } });
-  assert.deepEqual(C.homeList(s, list).at(-1), { id: 'fake', name: '가짜', blurb: '시험용', levels: ['easy', 'normal'] });
   assert.equal(C.gameStats(s, list).at(-1).rows[0].win, 1);
 });
